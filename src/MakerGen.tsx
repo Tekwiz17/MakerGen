@@ -1,6 +1,8 @@
+import "./ornament.css";
 import { GitHubLogo } from "./components/BrandIcons";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ArrowUpRight, ArrowRight, Layers3, Scissors } from "lucide-react";
+const OrnamentGen = lazy(() => import('./OrnamentGen'));
 const BookmarkGen = lazy(() => import("./BookmarkGen"));
 const HoodieGen = lazy(() => import("./HoodieGen"));
 const CoasterGen = lazy(() => import("./App"));
@@ -57,7 +59,7 @@ export default function MakerGen() {
     return () => removeEventListener("hashchange", update);
   }, []);
   useEffect(() => {
-    document.title = route.includes("bookmarkgen") ? "BookmarkGen · MakerGen" : route.includes("hoodiegen")
+    document.title = route === '#/ornamentgen' ? 'OrnamentGen · MakerGen' : route.includes("bookmarkgen") ? "BookmarkGen · MakerGen" : route.includes("hoodiegen")
       ? "HoodieGen · MakerGen"
       : route.includes("coastergen")
         ? "CoasterGen · MakerGen"
@@ -69,7 +71,7 @@ export default function MakerGen() {
     <Suspense
       fallback={<div className="maker-loading">Opening your workshop…</div>}
     >
-      {route === "#/bookmarkgen" ? (<BookmarkGen />) : route === "#/hoodiegen" ? (
+      {route === "#/ornamentgen" ? <OrnamentGen/> : route === "#/bookmarkgen" ? (<BookmarkGen />) : route === "#/hoodiegen" ? (
         <HoodieGen />
       ) : route === "#/coastergen" ? (
         <CoasterGen />
@@ -99,6 +101,7 @@ export default function MakerGen() {
               </div>
             </section>
             <section aria-label="MakerGen tools" className="maker-tools">
+              <a className="maker-tool" href="#/ornamentgen"><div className="tool-art orn-art" aria-hidden="true"><span>✶</span></div><div className="tool-copy"><h2>OrnamentGen</h2><p>Design a hanging ornament with your own AI. Turn its design file into a multicolor print.</p><span className="tool-open">Make an ornament <ArrowRight size={18}/></span></div></a>
               <a className="maker-tool" href="#/hoodiegen">
                 <div className="tool-art hoodie-home-art" aria-hidden="true">
                   <img src="/hoodie-render.webp" alt="" style={{width:"100%",height:"100%",objectFit:"contain",padding:"24px 24px 42px"}} />
