@@ -11,6 +11,7 @@ export interface Project {
   thickness: number;
   inlayDepth: number;
   margin: number;
+  backgroundSlot?: number;
   colorCount: number;
   colors: string[];
   matchBase: string;
@@ -73,6 +74,7 @@ export const DEFAULT_PROJECT: Project = {
   thickness: 4,
   inlayDepth: 0.6,
   margin: 3,
+  backgroundSlot: 0,
   colorCount: 4,
   colors: DEFAULT_COLORS,
   matchBase: DEFAULT_COLORS[0],
