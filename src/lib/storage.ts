@@ -40,6 +40,7 @@ export function parseProject(value: unknown): Project {
   const obj = value as Record<string, unknown>,
     p = { ...DEFAULT_PROJECT };
   for (const key of Object.keys(DEFAULT_PROJECT) as Array<keyof Project>) {
+    if (key === "backgroundSlot") continue;
     const v = obj[key];
     if (v === undefined) continue;
     if (typeof DEFAULT_PROJECT[key] === "number") {
@@ -98,6 +99,7 @@ export function parseProject(value: unknown): Project {
   )
     throw new Error("Invalid color map.");
   p.mapping = obj.mapping as number[];
+  p.backgroundSlot = Number.isInteger(obj.backgroundSlot) && Number(obj.backgroundSlot) >= 0 && Number(obj.backgroundSlot) < p.colorCount ? Number(obj.backgroundSlot) : 0;
   p.name = p.name.slice(0, 80) || "My coaster";
   p.detail = [192, 320, 512, 768, 1024].includes(p.detail) ? p.detail : 512;
   if (
