@@ -6,10 +6,10 @@ export function alignmentTargets(p: Project, art: Artwork) {
   const centered = { ...p, artX: 0, artY: 0 };
   const points = [
     ...artContours(centered, art).flatMap((loops, i) =>
-      (p.mapping[i] ?? i) === 0 ? [] : loops.flat(),
+      (p.mapping[i] ?? i) === (p.backgroundSlot ?? 0) ? [] : loops.flat(),
     ),
     ...paintContours(centered, art).flatMap((loops, i) =>
-      i === 0 ? [] : loops.flat(),
+      i === (p.backgroundSlot ?? 0) ? [] : loops.flat(),
     ),
   ];
   if (!points.length) points.push([0, 0]);
