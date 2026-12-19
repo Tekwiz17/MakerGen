@@ -49,6 +49,7 @@ const geometryKey = (p: Project, key: string) =>
     p.margin,
     p.colorCount,
     p.mapping,
+    p.backgroundSlot ?? 0,
     p.artScale,
     p.artX,
     p.artY,
@@ -151,6 +152,7 @@ export function useCoaster() {
     change(
       {
         colorCount: count,
+        backgroundSlot: Math.min(prev.backgroundSlot ?? 0, count - 1),
         matchBase: prev.colors[0],
         colors: Array.from(
           { length: count },
