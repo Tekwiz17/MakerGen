@@ -129,7 +129,7 @@ export default function FlatPreview({
         <path
           d={pathData(outlines(p))}
           fillRule="evenodd"
-          fill={p.colors[0]}
+          fill={p.colors[(p.backgroundSlot ?? 0)]}
           stroke="#333333"
           strokeOpacity=".08"
           strokeWidth=".15"
@@ -154,7 +154,7 @@ export default function FlatPreview({
             ) : (
               <>
                 {contours.map((loops, i) =>
-                  (p.mapping[i] ?? i) === 0 ? null : (
+                  (p.mapping[i] ?? i) === (p.backgroundSlot ?? 0) ? null : (
                     <path
                       key={i}
                       d={pathData(loops)}
@@ -164,7 +164,7 @@ export default function FlatPreview({
                   ),
                 )}
                 {painted.map((loops, slot) =>
-                  slot === 0 ? null : (
+                  slot === (p.backgroundSlot ?? 0) ? null : (
                     <path
                       key={`paint-${slot}`}
                       d={pathData(loops)}
