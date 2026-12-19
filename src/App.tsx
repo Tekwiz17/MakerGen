@@ -234,6 +234,7 @@ export default function App() {
             ? { colors: [...DEFAULT_PROJECT.colors], colorCount: 4 }
             : {}),
         sample: id,
+        backgroundSlot: 0,
         sourceName: sample.name + ".svg",
         name: sample.name,
         artScale: 90,
@@ -256,7 +257,7 @@ export default function App() {
   function fitImage() {
     if (!art) return;
     const points = art.loops.flatMap((loops, i) =>
-      (p.mapping[i] ?? i) === 0 ? [] : loops.flat(),
+      (p.mapping[i] ?? i) === (p.backgroundSlot ?? 0) ? [] : loops.flat(),
     );
     if (!points.length) return;
     let minX = Infinity,
@@ -992,6 +993,9 @@ export default function App() {
                         colors={p.colors.slice(0, p.colorCount)}
                         onChange={(colors) => change({ colors })}
                       />
+                      <div className="label-row"><strong>Background color</strong></div>
+                      <p className="control-note">Choose a filament for the coaster base without recoloring the artwork.</p>
+                      <div role="group" aria-label="Background filament" style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:12}}>{p.colors.slice(0,p.colorCount).map((color,index)=><button key={index} type="button" aria-label={`Background filament ${index+1}: ${color}`} aria-pressed={(p.backgroundSlot ?? 0)===index} title={color} onClick={()=>change({backgroundSlot:index})} style={{background:color,width:36,height:36,borderRadius:8,border:"1px solid #888",outline:(p.backgroundSlot ?? 0)===index?"3px solid #08785b":"none",outlineOffset:2}}/>)}</div>
                       <details
                         className="disclosure"
                         key={p.sourceName + p.colorCount}
