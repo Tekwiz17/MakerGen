@@ -171,7 +171,8 @@ export function buildModel(
       painted = paintContours(p, art);
     let occupied = keep(CS.square(0));
     const regions: Array<{ section: CrossSection; colorIndex: number }> = [];
-    for (let slot = 1; slot < p.colorCount; slot++) {
+    for (let slot = 0; slot < p.colorCount; slot++) {
+      if (slot === (p.backgroundSlot ?? 0)) continue;
       const all = [
         ...contours.flatMap((loops, i) =>
           (p.mapping[i] ?? i) === slot ? loops : [],
@@ -223,7 +224,7 @@ export function buildModel(
         volume: solid.volume(),
       });
     }
-    part(base, 0, "Coaster base");
+    part(base, (p.backgroundSlot ?? 0), "Coaster base");
     for (const { section, colorIndex } of regions) {
       const slab = keep(section.extrude(p.inlayDepth));
       const at = keep(slab.translate([0, 0, p.thickness - p.inlayDepth]));
