@@ -24,7 +24,7 @@ export function vectorize(
   const transparent = new Uint8Array(width * height);
   for (let i = 0; i < transparent.length; i++)
     if (data[i * 4 + 3] < 128) transparent[i] = 1;
-  const removed = removeBackground
+  const removed = removeBackground && !transparent.some(v => v === 1)
     ? removeEdgeBackground(data, width, height, transparent)
     : 0;
   const { labels, colors, blends } = quantize(
