@@ -203,6 +203,18 @@ export function quantize(
         }
       }
     for (const p of points) p.lab = lab(p.color);
+    // For flat illustrations, reserve every distinct supported solid ink before fitting shades.
+    const solid = Array.from(anchors, ([key,n]) => ({color:unpack(key),n}))
+      .filter(a=>a.n>=2).sort((a,b)=>b.n-a.n);
+    const inks: RGB[] = [];
+    for (const a of solid) {
+      if (inks.every(c=>distance(lab(c),lab(a.color))>0.055**2)) inks.push(a.color);
+    }
+    if (preserve && inks.length === count) {
+      const first = nearest(lab(rgb(base)), inks.map(lab));
+      colors = [inks[first], ...inks.filter((_,i)=>i!==first)];
+      return quantize(data,w,h,count,base,transparent,preserve,smooth,colors.map(hex));
+    }
     let centers = colors.map(lab);
     while (colors.length < count) {
       let best: Sample | undefined,
