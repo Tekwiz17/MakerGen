@@ -27,8 +27,7 @@ export function ColorCount({
         ))}
       </div>
       <p className="control-note">
-        {value} colors = 1 base + {value - 1} artwork{" "}
-        {value === 2 ? "color" : "colors"}.
+        {value} shared filament colors for the base and artwork.
         {value <= 4
           ? " Fits a single four-slot AMS."
           : " Check your available filament slots."}
