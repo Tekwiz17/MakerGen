@@ -116,7 +116,7 @@ export function useCoaster() {
       if (traced?.key === artworkKey(next)) {
         next = {
           ...next,
-          colors: [next.colors[0], ...traced.art.sourceColors.slice(1)],
+          colors: [...traced.art.sourceColors],
           mapping: traced.art.sourceColors.map((_, i) => i),
         };
         autoMatch.current = false;
@@ -216,10 +216,7 @@ export function useCoaster() {
       if (autoMatch.current) {
         replace({
           ...current.current,
-          colors: [
-            current.current.colors[0],
-            ...traced.art.sourceColors.slice(1),
-          ],
+          colors: [...traced.art.sourceColors],
           mapping: traced.art.sourceColors.map((_, i) => i),
         });
         autoMatch.current = false;
@@ -261,10 +258,7 @@ export function useCoaster() {
         if (autoMatch.current) {
           replace({
             ...current.current,
-            colors: [
-              current.current.colors[0],
-              ...result.sourceColors.slice(1),
-            ],
+            colors: [...result.sourceColors],
             mapping: result.sourceColors.map((_, i) => i),
           });
           autoMatch.current = false;
