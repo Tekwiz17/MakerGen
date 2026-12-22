@@ -24,7 +24,16 @@ export function vectorize(
   const transparent = new Uint8Array(width * height);
   for (let i = 0; i < transparent.length; i++)
     if (data[i * 4 + 3] < 128) transparent[i] = 1;
-  const removed = removeBackground && !transparent.some(v => v === 1)
+  // Transparent artwork needs no additional color-key removal. A few
+  // transparent corner pixels, however, do not constitute an alpha background.
+  let edgePixels = 0, transparentEdgePixels = 0;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      if (!x || !y || x === width - 1 || y === height - 1) {
+        edgePixels++;
+        transparentEdgePixels += transparent[y * width + x];
+      }
+  const removed = removeBackground && transparentEdgePixels < edgePixels * 0.5
     ? removeEdgeBackground(data, width, height, transparent)
     : 0;
   const { labels, colors, blends } = quantize(
@@ -551,3 +560,4 @@ function trace(
   }
   return loops;
 }
+

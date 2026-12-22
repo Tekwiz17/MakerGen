@@ -14,6 +14,23 @@ export interface EdgeBlends {
 const packed = (data: Uint8ClampedArray, i: number) =>
   (data[i * 4] << 16) | (data[i * 4 + 1] << 8) | data[i * 4 + 2];
 const unpack = (key: number): RGB => [key >> 16, (key >> 8) & 255, key & 255];
+// Use the most frequent visible source pixel rather than a previously edited
+// filament swatch when matching an imported image again.
+export function dominantSourceColor(data: Uint8ClampedArray, fallback: string): string {
+  const frequencies = new Map<number, number>();
+  let best = fallback, max = 0;
+  for (let i = 0; i < data.length / 4; i++) {
+    if (data[i * 4 + 3] < 128) continue;
+    const key = packed(data, i), n = (frequencies.get(key) ?? 0) + 1;
+    frequencies.set(key, n);
+    if (n > max) {
+      max = n;
+      best = hex(unpack(key));
+    }
+  }
+  return best;
+}
+
 const nearest = (color: RGB, centers: RGB[]) => {
   let best = 0,
     score = Infinity;
@@ -210,6 +227,25 @@ export function quantize(
     for (const a of solid) {
       if (inks.every(c=>distance(lab(c),lab(a.color))>0.055**2)) inks.push(a.color);
     }
+    // Flat artwork often contains compression shades and antialiasing, even
+    // when the artist used only a few inks. Prioritize actual flat interiors
+    // over the perceptually distant but low-population shades picked by k-means.
+    // Only lock this palette when it explains most of the visible image; photos
+    // and gradients still use the general perceptual quantizer below.
+    const solidPalette: RGB[] = [rgb(base)];
+    const visible = points.reduce((sum, p) => sum + p.n, 0);
+    for (const a of solid) {
+      if (solidPalette.length === count) break;
+      if (a.n < Math.max(2, visible * 0.0002)) break;
+      if (solidPalette.every(c => distance(c, a.color) > 24 ** 2))
+        solidPalette.push(a.color);
+    }
+    if (solidPalette.length === count && solid.some(a => distance(a.color, solidPalette[0]) <= 24 ** 2)) {
+      const coverage = points.reduce((sum, p) =>
+        sum + (solidPalette.some(c => distance(c, p.color) <= 24 ** 2) ? p.n : 0), 0);
+      if (coverage >= visible * 0.85)
+        return quantize(data, w, h, count, base, transparent, preserve, smooth, solidPalette.map(hex));
+    }
     if (preserve && inks.length === count) {
       const first = nearest(lab(rgb(base)), inks.map(lab));
       colors = [inks[first], ...inks.filter((_,i)=>i!==first)];
@@ -345,3 +381,4 @@ export function resolveEdgeBlends(
     }
   return result;
 }
+

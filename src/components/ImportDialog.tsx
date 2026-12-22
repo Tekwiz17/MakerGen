@@ -14,6 +14,7 @@ import {
 import type { Artwork, Project } from "../types";
 import { nearestColorIndex } from "../lib/color";
 import { loadPixels } from "../lib/image";
+import { dominantSourceColor } from "../lib/palette";
 import { loadCleanupMask } from "../lib/cleanup";
 import { vectorizeImage } from "../lib/engine";
 import { alignArtwork } from "../lib/alignment";
@@ -124,13 +125,11 @@ export default function ImportDialog({
             preserve === project.preserveDetails
               ? project.sourcePalette
               : undefined;
-          const frequencies = new Map<string, number>();
-          for(let i=0;i<pixels.data.length;i+=4){if(pixels.data[i+3]<128)continue;const c="#"+Array.from(pixels.data.slice(i,i+3)).map(v=>v.toString(16).padStart(2,"0")).join("");frequencies.set(c,(frequencies.get(c)||0)+1);}
-          const sourceBase=[...frequencies].sort((a,b)=>b[1]-a[1])[0]?.[0] ?? project.colors[0];
+          const sourceBase = dominantSourceColor(pixels.data, project.matchBase);
           const art = await vectorizeImage({
             ...pixels,
             count,
-            base: editingExisting ? project.colors[0] : sourceBase,
+            base: palette ? palette[0] : sourceBase,
             remove,
             smooth,
             preserveDetails: preserve,
@@ -242,7 +241,7 @@ export default function ImportDialog({
     colorCount: count,
     colors: shown?.colors ?? project.colors,
     mapping: shown?.mapping ?? [],
-    matchBase: project.colors[0],
+    matchBase: current?.art.sourceColors[0] ?? project.matchBase,
     removeBackground: remove,
     smoothEdges: smooth,
     preserveDetails: preserve,
@@ -651,3 +650,4 @@ export default function ImportDialog({
     </Modal>
   );
 }
+

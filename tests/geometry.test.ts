@@ -1150,3 +1150,26 @@ test("fills retain original boundaries after adjacent regions become the same co
   assert.deepEqual([...connectedArea(recolored, 4, 1, 0, 0, original)], [0, 1]);
   assert.deepEqual([...connectedArea(recolored, 4, 1, 3, 0, original)], [3, 2]);
 });
+
+
+test("quality import reserves white in four-color transparent artwork with dark shading", () => {
+  const w = 220, h = 120;
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 10; y < 110; y++)
+    for (let x = 10; x < 210; x++) {
+      const xx = x - 10;
+      const c = xx < 73 ? [0, 0, 0] :
+        xx < 144 ? [251, 215, 178] :
+        xx < 164 ? [252, 252, 252] :
+        xx < 184 ? [252, 2, 2] : [31, 28, 28];
+      data.set([...c, 253], (y * w + x) * 4);
+    }
+  for (const preserveDetails of [false, true]) {
+    const art = vectorize(data, w, h, 4, "#000000", true, true, undefined, { preserveDetails });
+    assert.deepEqual(new Set(art.sourceColors), new Set(["#000000", "#FBD7B2", "#FCFCFC", "#FC0202"]));
+    const white = art.sourceColors.indexOf("#FCFCFC");
+    assert.ok(art.counts[white] >= 1900, "White artwork is retained, not merged into tan");
+    assert.ok(art.loops[white].length > 0);
+    assert.equal(art.removed, 0, "Existing transparency is respected");
+  }
+});

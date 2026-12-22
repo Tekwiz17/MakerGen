@@ -8,6 +8,7 @@ import {
 import { SAMPLES, svgDataUrl } from "../samples";
 import { loadCleanupMask } from "./cleanup";
 import { loadPixels } from "./image";
+import { dominantSourceColor } from "./palette";
 import { generateModel, vectorizeImage } from "./engine";
 import { loadLocal, saveLocal } from "./storage";
 import { validate } from "./geometry";
@@ -244,7 +245,9 @@ export function useCoaster() {
         const result = await vectorizeImage({
           ...image,
           count: snapshot.colorCount,
-          base: snapshot.matchBase,
+          base: autoMatch.current && snapshot.source
+            ? dominantSourceColor(image.data, snapshot.matchBase)
+            : snapshot.matchBase,
           remove: snapshot.removeBackground,
           smooth: snapshot.smoothEdges,
           preserveDetails: snapshot.preserveDetails,
@@ -255,15 +258,22 @@ export function useCoaster() {
               : undefined,
         });
         if (!active || artworkKey(current.current) !== key) return;
+        let resultKey = key;
         if (autoMatch.current) {
-          replace({
+          const next = {
             ...current.current,
             colors: [...result.sourceColors],
             mapping: result.sourceColors.map((_, i) => i),
-          });
+            ...(snapshot.source ? {
+              matchBase: result.sourceColors[0],
+              sourcePalette: [...result.sourceColors],
+            } : {}),
+          };
+          resultKey = artworkKey(next);
           autoMatch.current = false;
+          replace(next);
         }
-        setTraced({ key, art: result });
+        setTraced({ key: resultKey, art: result });
         setTraceError(null);
       } catch (e) {
         if (active) setTraceError({ key, text: (e as Error).message });
@@ -319,3 +329,4 @@ export function useCoaster() {
     revision,
   };
 }
+
